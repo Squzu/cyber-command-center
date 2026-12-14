@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shridhar Kamath — Cybersecurity & SIEM</title>
+<title>Shridhar Kamath</title>
 <style>
   :root{
     --silver-1:#f5f5f7;
@@ -11,354 +11,408 @@
     --silver-3:#8b8b92;
     --black-1:#050505;
     --black-2:#0d0d0f;
-    --accent:#7ef0d0;
-    --accent-dim:rgba(126,240,208,0.15);
-    --sx:50%; --sy:50%;
   }
 
   *{margin:0;padding:0;box-sizing:border-box;}
 
-  html{scroll-behavior:smooth;}
-
   html,body{
     width:100%;
-    min-height:100%;
+    height:100%;
     background:#000;
+    overflow:hidden;
     font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
-    color:#e6e6ea;
-    overflow-x:hidden;
   }
 
-  /* lock scroll during intro */
-  body.intro-locked{overflow:hidden;height:100vh;}
-
-  /* ================= INTRO STAGE ================= */
   #stage{
     position:fixed;
     inset:0;
     width:100%;
     height:100%;
-    z-index:100;
-    background:#000;
-    transition:opacity 0.8s ease;
   }
-  #stage.gone{opacity:0;pointer-events:none;}
 
   canvas#fluid{
-    position:absolute;inset:0;width:100%;height:100%;display:block;
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
   }
 
+  /* fine grain noise overlay for the satin texture */
   #grain{
-    position:absolute;inset:0;pointer-events:none;opacity:0.05;mix-blend-mode:overlay;
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:0.05;
+    mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 
   #vignette{
-    position:absolute;inset:0;pointer-events:none;
+    position:absolute;
+    inset:0;
+    pointer-events:none;
     background:radial-gradient(ellipse at center, rgba(0,0,0,0) 35%, rgba(0,0,0,0.55) 100%);
   }
 
+  /* ---------- content ---------- */
   #content{
-    position:absolute;inset:0;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;z-index:10;user-select:none;
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    z-index:10;
+    user-select:none;
     transition:opacity 0.4s ease;
   }
 
   .eyebrow{
-    font-size:13px;letter-spacing:0.55em;color:rgba(230,230,235,0.75);
-    font-weight:400;margin-bottom:22px;text-transform:uppercase;
+    font-size:13px;
+    letter-spacing:0.55em;
+    color:rgba(230,230,235,0.75);
+    font-weight:400;
+    margin-bottom:22px;
+    text-transform:uppercase;
   }
 
   .name{
-    font-size:clamp(52px, 9.5vw, 128px);font-weight:800;letter-spacing:0.01em;line-height:0.95;
+    font-size:clamp(52px, 9.5vw, 128px);
+    font-weight:800;
+    letter-spacing:0.01em;
+    line-height:0.95;
     background:linear-gradient(180deg, #ffffff 0%, #e7e7ea 28%, #9a9aa2 55%, #f2f2f4 70%, #cfcfd4 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 2px 18px rgba(255,255,255,0.12));text-transform:uppercase;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 2px 18px rgba(255,255,255,0.12));
+    text-transform:uppercase;
   }
 
   .surname{
-    display:flex;align-items:center;justify-content:center;gap:22px;
-    margin-top:6px;margin-bottom:26px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    margin-top:6px;
+    margin-bottom:26px;
   }
+
   .surname-text{
-    font-size:clamp(20px, 3vw, 34px);font-weight:500;letter-spacing:0.42em;
+    font-size:clamp(20px, 3vw, 34px);
+    font-weight:500;
+    letter-spacing:0.42em;
     background:linear-gradient(180deg, #f2f2f4 0%, #b9b9c0 60%, #e8e8ea 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
   }
-  .surname-line{width:60px;height:1px;background:linear-gradient(90deg, transparent, rgba(190,190,198,0.6), transparent);}
-  .surname-line.right{background:linear-gradient(90deg, rgba(190,190,198,0.6), transparent);}
-  .surname .surname-line:first-child{background:linear-gradient(90deg, transparent, rgba(190,190,198,0.6));}
+
+  .surname-line{
+    width:60px;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(190,190,198,0.6), transparent);
+  }
+  .surname-line.right{
+    background:linear-gradient(90deg, rgba(190,190,198,0.6), transparent);
+  }
+  .surname .surname-line:first-child{
+    background:linear-gradient(90deg, transparent, rgba(190,190,198,0.6));
+  }
 
   .tagline{
-    font-size:clamp(13px, 1.4vw, 16px);color:rgba(205,205,212,0.78);font-weight:400;
-    letter-spacing:0.02em;margin-bottom:46px;
+    font-size:clamp(13px, 1.4vw, 16px);
+    color:rgba(205,205,212,0.78);
+    font-weight:400;
+    letter-spacing:0.02em;
+    margin-bottom:46px;
   }
-  .dot{color:rgba(150,150,158,0.7);margin:0 14px;}
+
+  .dot{
+    color:rgba(150,150,158,0.7);
+    margin:0 14px;
+  }
 
   #explore-btn{
-    position:relative;display:flex;align-items:center;gap:14px;
-    padding:18px 34px;border-radius:14px;border:1px solid rgba(220,220,228,0.35);
-    background:rgba(10,10,12,0.35);backdrop-filter:blur(6px);color:#f2f2f4;
-    font-size:16px;font-weight:600;letter-spacing:0.01em;cursor:pointer;overflow:hidden;
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:18px 34px;
+    border-radius:14px;
+    border:1px solid rgba(220,220,228,0.35);
+    background:rgba(10,10,12,0.35);
+    backdrop-filter:blur(6px);
+    color:#f2f2f4;
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:0.01em;
+    cursor:pointer;
+    overflow:hidden;
     transition:border-color 0.35s ease, background 0.35s ease, transform 0.2s ease, box-shadow 0.35s ease;
   }
+
   #explore-btn:hover{
-    border-color:rgba(255,255,255,0.75);background:rgba(20,20,24,0.55);
+    border-color:rgba(255,255,255,0.75);
+    background:rgba(20,20,24,0.55);
     box-shadow:0 0 28px rgba(255,255,255,0.18), inset 0 0 18px rgba(255,255,255,0.04);
     transform:translateY(-1px);
   }
-  #explore-btn:active{transform:translateY(0) scale(0.98);}
-  #explore-btn .arrow{display:flex;align-items:center;transition:transform 0.3s ease;}
-  #explore-btn:hover .arrow{transform:translateX(4px);}
-  #explore-btn svg{width:18px;height:18px;stroke:#f2f2f4;}
-  #explore-btn::before{
-    content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
-    background:linear-gradient(100deg, transparent, rgba(255,255,255,0.12), transparent);
-    transform:skewX(-15deg);animation:sweep 5s ease-in-out infinite;
+
+  #explore-btn:active{
+    transform:translateY(0px) scale(0.98);
   }
-  @keyframes sweep{0%{left:-60%;}45%{left:130%;}100%{left:130%;}}
+
+  #explore-btn .arrow{
+    display:flex;
+    align-items:center;
+    transition:transform 0.3s ease;
+  }
+  #explore-btn:hover .arrow{
+    transform:translateX(4px);
+  }
+
+  #explore-btn svg{
+    width:18px;
+    height:18px;
+    stroke:#f2f2f4;
+  }
+
+  /* subtle shimmer sweep across the button border */
+  #explore-btn::before{
+    content:"";
+    position:absolute;
+    top:0;left:-60%;
+    width:40%;
+    height:100%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,0.12), transparent);
+    transform:skewX(-15deg);
+    animation:sweep 5s ease-in-out infinite;
+  }
+  @keyframes sweep{
+    0%{left:-60%;}
+    45%{left:130%;}
+    100%{left:130%;}
+  }
+
+  #explore-btn:focus-visible{
+    outline:2px solid #fff;
+    outline-offset:3px;
+  }
+
+  /* ---------- glitch / corruption overlay ---------- */
+  #glitch-layer{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    pointer-events:none;
+    opacity:0;
+  }
+
+  .glitch-active #content{
+    animation:contentGlitch 0.5s steps(2,end) infinite;
+  }
+
+  @keyframes contentGlitch{
+    0%{ transform:translate(0,0); filter:none; opacity:1; }
+    10%{ transform:translate(-10px,3px); filter:hue-rotate(40deg) saturate(3); }
+    20%{ transform:translate(8px,-5px) skewX(3deg); opacity:0.6; }
+    30%{ transform:translate(-6px,6px); filter:invert(0.2); }
+    40%{ transform:translate(9px,0); opacity:0.3; }
+    50%{ transform:translate(-4px,-6px) skewX(-3deg); filter:hue-rotate(-30deg); opacity:0.7; }
+    60%{ transform:translate(6px,4px); }
+    70%{ transform:translate(-9px,-3px); filter:invert(0.25) saturate(2); opacity:0.2; }
+    80%{ transform:translate(4px,7px) skewX(2deg); }
+    90%{ transform:translate(-5px,-4px); opacity:0.5; }
+    100%{ transform:translate(0,0); filter:none; opacity:0; }
+  }
 
   #flash{
-    position:fixed;inset:0;z-index:60;pointer-events:none;background:#fff;opacity:0;
+    position:fixed;
+    inset:0;
+    z-index:60;
+    pointer-events:none;
+    background:#fff;
+    opacity:0;
   }
 
-  /* glitch */
-  #glitch-layer{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0;}
-  .glitch-active #content{animation:contentGlitch 0.5s steps(2,end) infinite;}
-  @keyframes contentGlitch{
-    0%{transform:translate(0,0);filter:none;opacity:1;}
-    10%{transform:translate(-10px,3px);filter:hue-rotate(40deg) saturate(3);}
-    20%{transform:translate(8px,-5px) skewX(3deg);opacity:0.6;}
-    30%{transform:translate(-6px,6px);filter:invert(0.2);}
-    40%{transform:translate(9px,0);opacity:0.3;}
-    50%{transform:translate(-4px,-6px) skewX(-3deg);filter:hue-rotate(-30deg);opacity:0.7;}
-    60%{transform:translate(6px,4px);}
-    70%{transform:translate(-9px,-3px);filter:invert(0.25) saturate(2);opacity:0.2;}
-    80%{transform:translate(4px,7px) skewX(2deg);}
-    90%{transform:translate(-5px,-4px);opacity:0.5;}
-    100%{transform:translate(0,0);filter:none;opacity:0;}
-  }
-
+  /* ---------- B&W STATIC GLITCH OVERLAY ---------- */
   #hack-overlay{
-    position:fixed;inset:0;z-index:80;pointer-events:none;opacity:0;background:#000;overflow:hidden;
+    position:fixed;
+    inset:0;
+    z-index:80;
+    pointer-events:none;
+    opacity:0;
+    background:#000;
+    overflow:hidden;
   }
-  #static-canvas{position:absolute;inset:0;z-index:4;width:100%;height:100%;filter:contrast(1.15);}
+
+  #static-canvas{
+    position:absolute;
+    inset:0;
+    z-index:4;
+    width:100%;
+    height:100%;
+    filter:contrast(1.15);
+  }
+
+  /* scanlines */
   #hack-overlay::before{
-    content:"";position:absolute;inset:0;
-    background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 3px);
-    mix-blend-mode:overlay;z-index:5;
+    content:"";
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.06) 0px,
+      rgba(255,255,255,0.06) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode:overlay;
+    z-index:5;
   }
-  .glitch-active #hack-overlay{animation:hackFlicker 0.5s steps(3,end) infinite;}
+
+  .glitch-active #hack-overlay{
+    animation:hackFlicker 0.5s steps(3,end) infinite;
+  }
+
   @keyframes hackFlicker{
-    0%{opacity:0.7;}8%{opacity:1;}16%{opacity:0.6;}24%{opacity:1;}
-    32%{opacity:0.55;}40%{opacity:0.95;}50%{opacity:1;}60%{opacity:0.65;}
-    70%{opacity:1;}80%{opacity:0.6;}90%{opacity:0.95;}100%{opacity:0.85;}
+    0%{ opacity:0.7; }
+    8%{ opacity:1; }
+    16%{ opacity:0.6; }
+    24%{ opacity:1; }
+    32%{ opacity:0.55; }
+    40%{ opacity:0.95; }
+    50%{ opacity:1; }
+    60%{ opacity:0.65; }
+    70%{ opacity:1; }
+    80%{ opacity:0.6; }
+    90%{ opacity:0.95; }
+    100%{ opacity:0.85; }
   }
+
+  /* random horizontal slice displacement, like a corrupted frame buffer */
   .glitch-active #hack-overlay::after{
-    content:"";position:absolute;inset:0;z-index:7;
-    background:repeating-linear-gradient(to bottom, transparent 0, transparent 18px, rgba(255,255,255,0.07) 18px, rgba(255,255,255,0.07) 19px);
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:7;
+    background:repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 18px,
+      rgba(255,255,255,0.07) 18px,
+      rgba(255,255,255,0.07) 19px
+    );
     animation:sliceShift 0.35s steps(4,end) infinite;
   }
   @keyframes sliceShift{
-    0%{transform:translateX(0);}25%{transform:translateX(-16px);}
-    50%{transform:translateX(12px);}75%{transform:translateX(-8px);}100%{transform:translateX(0);}
+    0%{ transform:translateX(0); }
+    25%{ transform:translateX(-16px); }
+    50%{ transform:translateX(12px); }
+    75%{ transform:translateX(-8px); }
+    100%{ transform:translateX(0); }
   }
-  .glitch-active #static-canvas{animation:staticJitter 0.22s steps(2,end) infinite;}
+
+  .glitch-active #static-canvas{
+    animation:staticJitter 0.22s steps(2,end) infinite;
+  }
   @keyframes staticJitter{
-    0%{transform:translate(0,0);}25%{transform:translate(-6px,3px);}
-    50%{transform:translate(5px,-4px);}75%{transform:translate(-4px,-2px);}100%{transform:translate(0,0);}
+    0%{ transform:translate(0,0); }
+    25%{ transform:translate(-6px,3px); }
+    50%{ transform:translate(5px,-4px); }
+    75%{ transform:translate(-4px,-2px); }
+    100%{ transform:translate(0,0); }
   }
 
-  /* BSOD */
+  /* ---------- BSOD ---------- */
   #bsod{
-    position:fixed;inset:0;z-index:90;background:#0078d7;color:#fff;
-    font-family:'Segoe UI',sans-serif;opacity:0;pointer-events:none;
-    padding:8vh 8vw;transition:background-color 1s ease;
-  }
-  #bsod.to-black{background:#000;}
-  #bsod .face{font-size:90px;font-weight:400;line-height:1;margin-bottom:28px;}
-  #bsod h1{font-size:28px;font-weight:600;margin-bottom:22px;max-width:640px;}
-  #bsod p{font-size:15px;line-height:1.6;max-width:560px;font-weight:400;opacity:0.95;}
-  #bsod .progress{margin-top:26px;font-size:15px;}
-  #bsod .stopcode{margin-top:60px;font-size:13px;opacity:0.8;}
-  #bsod .qr{
-    position:absolute;left:8vw;bottom:8vh;width:96px;height:96px;
-    background:
-      repeating-linear-gradient(0deg, #fff 0 6px, #0078d7 6px 12px),
-      repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 12px);
-    background-blend-mode:screen;opacity:0.92;transition:opacity 0.8s ease;
-  }
-  #bsod.to-black .qr{opacity:0;}
-
-  /* ================= SINGLE-PAGE MAIN ================= */
-  #main{
-    position:relative;
-    min-height:100vh;
-    z-index:1;
-    background:#07070b;
+    position:fixed;
+    inset:0;
+    z-index:90;
+    background:#0078d7;
+    color:#fff;
+    font-family:'Segoe UI',sans-serif;
     opacity:0;
-    transition:opacity 0.9s ease;
-    overflow:hidden;
+    pointer-events:none;
+    padding:8vh 8vw;
+    transition:background-color 1s ease;
   }
-  #main.visible{opacity:1;}
-
-  /* dot grid + spotlight layers */
-  #grid-bg, #grid-glow, #glow-soft{
-    position:fixed;inset:0;pointer-events:none;z-index:0;
+  #bsod.to-black{
+    background:#000;
   }
-  #grid-bg{
-    background-image:radial-gradient(circle, rgba(120,140,180,0.12) 1px, transparent 1px);
-    background-size:28px 28px;
+  #bsod .face{
+    font-size:90px;
+    font-weight:400;
+    line-height:1;
+    margin-bottom:28px;
   }
-  #grid-glow{
-    background-image:radial-gradient(circle, var(--accent) 1px, transparent 1px);
-    background-size:28px 28px;
-    opacity:0.45;
-    -webkit-mask-image:radial-gradient(circle 420px at var(--sx) var(--sy), #000 0%, transparent 70%);
-            mask-image:radial-gradient(circle 420px at var(--sx) var(--sy), #000 0%, transparent 70%);
+  #bsod h1{
+    font-size:28px;
+    font-weight:600;
+    margin-bottom:22px;
+    max-width:640px;
   }
-  #glow-soft{
-    background:radial-gradient(circle 420px at var(--sx) var(--sy), var(--accent-dim), transparent 70%);
+  #bsod p{
+    font-size:15px;
+    line-height:1.6;
+    max-width:560px;
+    font-weight:400;
+    opacity:0.95;
   }
-
-  .page{
-    position:relative;
-    z-index:2;
-    max-width:1180px;
-    margin:0 auto;
-    padding:0 6vw;
+  #bsod .progress{
+    margin-top:26px;
+    font-size:15px;
   }
-
-  /* nav */
-  #topnav{
-    position:fixed;top:0;left:0;right:0;z-index:20;
-    display:flex;align-items:center;justify-content:space-between;
-    padding:18px 6vw;
-    backdrop-filter:blur(8px);
-    background:rgba(7,7,11,0.55);
-    border-bottom:1px solid rgba(120,140,180,0.12);
-    opacity:0;transition:opacity 0.9s ease;
+  #bsod .stopcode{
+    margin-top:60px;
+    font-size:13px;
+    opacity:0.8;
   }
-  #main.visible #topnav{opacity:1;}
-  #topnav .brand{
-    font-size:14px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;
-    color:#f2f2f4;
+  #bsod .qr{
+    position:absolute;
+    left:8vw;
+    bottom:8vh;
+    width:96px;
+    height:96px;
+    background:
+      repeating-linear-gradient(0deg, #fff 0 6px, #0078d7 6px 12px) ,
+      repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 12px);
+    background-blend-mode:screen;
+    opacity:0.92;
+    transition:opacity 0.8s ease;
   }
-  #topnav .brand span{color:var(--accent);}
-  #topnav ul{display:flex;gap:26px;list-style:none;}
-  #topnav a{
-    color:rgba(220,225,235,0.7);text-decoration:none;font-size:13px;
-    letter-spacing:0.12em;text-transform:uppercase;transition:color 0.25s ease;
-  }
-  #topnav a:hover{color:var(--accent);}
-
-  /* hero */
-  .hero{
-    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-    padding-top:90px;
-  }
-  .hero .kicker{
-    font-size:12px;letter-spacing:0.5em;text-transform:uppercase;
-    color:var(--accent);margin-bottom:20px;
-  }
-  .hero h1{
-    font-size:clamp(40px, 7vw, 92px);line-height:1.02;font-weight:800;
-    letter-spacing:-0.02em;
-    background:linear-gradient(180deg,#ffffff 0%,#c9d4e8 55%,#7ef0d0 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    max-width:14ch;
-  }
-  .hero p{
-    margin-top:26px;max-width:620px;line-height:1.75;color:rgba(200,210,225,0.72);
-    font-size:clamp(15px,1.4vw,18px);
-  }
-  .hero .scroll-hint{
-    margin-top:60px;font-size:11px;letter-spacing:0.35em;text-transform:uppercase;
-    color:rgba(160,175,200,0.5);display:flex;align-items:center;gap:12px;
-  }
-  .hero .scroll-hint::before{
-    content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--accent),transparent);
+  #bsod.to-black .qr{
+    opacity:0; /* the QR's white-on-blue grid pattern reads oddly on black, fade it out */
   }
 
-  /* sections */
-  section{padding:120px 0;border-top:1px solid rgba(120,140,180,0.10);}
-  .sec-kicker{
-    font-size:11px;letter-spacing:0.5em;text-transform:uppercase;
-    color:var(--accent);margin-bottom:16px;
-  }
-  .sec-title{
-    font-size:clamp(28px,4vw,52px);font-weight:800;letter-spacing:-0.02em;
-    margin-bottom:40px;
-    background:linear-gradient(180deg,#fff,#9fb0cc);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-
-  /* cards */
-  .grid-cards{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;
-  }
-  .card{
-    position:relative;
-    padding:30px 28px;
-    border-radius:16px;
-    background:rgba(15,18,26,0.6);
-    border:1px solid rgba(120,140,180,0.16);
-    backdrop-filter:blur(10px);
-    transition:border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
-  }
-  .card:hover{
-    border-color:rgba(126,240,208,0.55);
-    transform:translateY(-4px);
-    box-shadow:0 16px 40px rgba(0,0,0,0.45), 0 0 24px rgba(126,240,208,0.08);
-  }
-  .card .num{
-    font-size:11px;letter-spacing:0.3em;color:var(--accent);margin-bottom:14px;
-  }
-  .card h3{font-size:20px;font-weight:700;margin-bottom:12px;color:#f2f2f4;}
-  .card p{font-size:14px;line-height:1.7;color:rgba(200,210,225,0.66);}
-  .card .tags{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;}
-  .card .tags span{
-    font-size:11px;letter-spacing:0.08em;padding:5px 10px;border-radius:20px;
-    border:1px solid rgba(126,240,208,0.25);color:rgba(126,240,208,0.85);
+  #next-page-stub{
+    position:fixed;
+    inset:0;
+    z-index:5;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:rgba(255,255,255,0.3);
+    font-size:14px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    opacity:0;
+    pointer-events:none;
   }
 
-  /* about */
-  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start;}
-  .about-grid p{line-height:1.8;color:rgba(200,210,225,0.7);margin-bottom:18px;font-size:15px;}
-  .stat-list{display:flex;flex-direction:column;gap:18px;}
-  .stat{
-    display:flex;justify-content:space-between;align-items:baseline;
-    padding-bottom:14px;border-bottom:1px solid rgba(120,140,180,0.14);
-  }
-  .stat .k{font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(160,175,200,0.6);}
-  .stat .v{font-size:22px;font-weight:700;color:var(--accent);}
-
-  /* contact */
-  .contact-wrap{
-    display:flex;flex-direction:column;align-items:flex-start;gap:26px;
-  }
-  .contact-wrap a.mail{
-    font-size:clamp(22px,3vw,38px);font-weight:700;color:#f2f2f4;text-decoration:none;
-    border-bottom:1px solid rgba(126,240,208,0.4);padding-bottom:6px;
-    transition:color 0.25s ease, border-color 0.25s ease;
-  }
-  .contact-wrap a.mail:hover{color:var(--accent);border-color:var(--accent);}
-
-  /* reveal */
-  .reveal{opacity:0;transform:translateY(28px);transition:opacity 0.8s ease, transform 0.8s ease;}
-  .reveal.in{opacity:1;transform:none;}
-
-  footer{
-    padding:50px 6vw 70px;text-align:center;
-    color:rgba(140,155,180,0.4);font-size:12px;letter-spacing:0.2em;text-transform:uppercase;
-  }
-
-  @media (max-width:760px){
-    .about-grid{grid-template-columns:1fr;gap:34px;}
-    #topnav ul{display:none;}
+  @media (max-width:560px){
     .surname-line{width:28px;}
-    .tagline{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;padding:0 24px;}
+    .tagline{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:6px 10px;
+      padding:0 24px;
+    }
     .dot{display:none;}
   }
 
@@ -367,14 +421,14 @@
     .glitch-active #content,
     .glitch-active #hack-overlay,
     .glitch-active #static-canvas,
-    .glitch-active #hack-overlay::after{animation:none !important;}
-    html{scroll-behavior:auto;}
+    .glitch-active #hack-overlay::after{
+      animation:none !important;
+    }
   }
 </style>
 </head>
-<body class="intro-locked">
+<body>
 
-<!-- ================= INTRO ================= -->
 <div id="stage">
   <canvas id="fluid"></canvas>
   <div id="grain"></div>
@@ -388,13 +442,7 @@
       <span class="surname-text">KAMATH</span>
       <span class="surname-line right"></span>
     </div>
-    <div class="tagline">
-      <span class="tag-item">Cybersecurity Professional</span>
-      <span class="dot">•</span>
-      <span class="tag-item">SIEM Engineer</span>
-      <span class="dot">•</span>
-      <span class="tag-item">Problem Solver</span>
-    </div>
+    <div class="tagline"><span class="tag-item">Cybersecurity Professional</span><span class="dot">•</span><span class="tag-item">SIEM Engineer</span><span class="dot">•</span><span class="tag-item">Problem Solver</span></div>
 
     <button id="explore-btn">
       <span>Explore My Work</span>
@@ -422,101 +470,20 @@
     Stop code: CRITICAL_PROCESS_DIED</p>
     <div class="qr"></div>
   </div>
+
+  <div id="next-page-stub">Next page goes here</div>
 </div>
-
-<!-- ================= SINGLE-PAGE MAIN ================= -->
-<nav id="topnav">
-  <div class="brand">SHRIDHAR <span>/</span> KAMATH</div>
-  <ul>
-    <li><a href="#home">Home</a></li>
-    <li><a href="#work">Work</a></li>
-    <li><a href="#about">About</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
-
-<div id="grid-bg"></div>
-<div id="grid-glow"></div>
-<div id="glow-soft"></div>
-
-<main id="main">
-  <div class="page">
-
-    <section class="hero" id="home">
-      <div class="kicker reveal">Cybersecurity · SIEM · Systems</div>
-      <h1 class="reveal">Securing systems, one signal at a time.</h1>
-      <p class="reveal">I'm Shridhar Kamath — a cybersecurity professional and SIEM engineer building detection pipelines, threat hunting playbooks, and resilient monitoring architectures. I turn noisy telemetry into clear, actionable signal.</p>
-      <div class="scroll-hint reveal">Scroll to explore</div>
-    </section>
-
-    <section id="work">
-      <div class="sec-kicker reveal">Selected Work</div>
-      <h2 class="sec-title reveal">Projects &amp; Engineering</h2>
-      <div class="grid-cards">
-        <article class="card reveal">
-          <div class="num">01 / SIEM</div>
-          <h3>Detection Engineering Pipeline</h3>
-          <p>Rule authoring, tuning, and false-positive reduction across a multi-source log pipeline. Built correlation logic for high-fidelity alerting.</p>
-          <div class="tags"><span>Splunk</span><span>Sentinel</span><span>SPL</span></div>
-        </article>
-        <article class="card reveal">
-          <div class="num">02 / THREAT</div>
-          <h3>Threat Hunting Playbooks</h3>
-          <p>Structured hypotheses, MITRE ATT&amp;CK mapping, and repeatable hunt workflows that surface adversary behavior before alerts fire.</p>
-          <div class="tags"><span>MITRE</span><span>KQL</span><span>EDR</span></div>
-        </article>
-        <article class="card reveal">
-          <div class="num">03 / AUTOMATION</div>
-          <h3>SOAR Response Automation</h3>
-          <p>Automated triage and enrichment playbooks cutting mean time to respond. Integrated ticketing, threat intel, and containment actions.</p>
-          <div class="tags"><span>SOAR</span><span>Python</span><span>API</span></div>
-        </article>
-        <article class="card reveal">
-          <div class="num">04 / INFRA</div>
-          <h3>Log Ingestion Architecture</h3>
-          <p>Scalable, normalized ingestion across endpoints, network, and cloud — with parsing, enrichment, and retention tiers.</p>
-          <div class="tags"><span>Fluent</span><span>Syslog</span><span>Cloud</span></div>
-        </article>
-      </div>
-    </section>
-
-    <section id="about">
-      <div class="sec-kicker reveal">Profile</div>
-      <h2 class="sec-title reveal">About &amp; Approach</h2>
-      <div class="about-grid">
-        <div class="reveal">
-          <p>I work at the intersection of detection, response, and engineering — treating security as a systems problem rather than a checklist. My focus is on building telemetry pipelines and detection logic that stay useful under real-world noise.</p>
-          <p>I care about clarity: clear signals, clear playbooks, and clear reasoning about adversary behavior. Every rule should have a hypothesis; every alert should have an owner; every pipeline should be observable.</p>
-        </div>
-        <div class="stat-list reveal">
-          <div class="stat"><span class="k">Focus</span><span class="v">Detection Engineering</span></div>
-          <div class="stat"><span class="k">Domain</span><span class="v">SIEM / SOC</span></div>
-          <div class="stat"><span class="k">Frameworks</span><span class="v">MITRE ATT&amp;CK</span></div>
-          <div class="stat"><span class="k">Approach</span><span class="v">Systems-first</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="contact">
-      <div class="sec-kicker reveal">Direct Connect</div>
-      <h2 class="sec-title reveal">Let's talk security.</h2>
-      <div class="contact-wrap">
-        <a class="mail reveal" href="mailto:shridhar@example.com">shridhar@example.com</a>
-        <p class="reveal" style="color:rgba(200,210,225,0.6);max-width:520px;line-height:1.7;">
-          Available for detection engineering, SIEM architecture, and threat-hunting engagements.
-          Replace this email and these placeholder project descriptions with your real details.
-        </p>
-      </div>
-    </section>
-
-    <footer>© Shridhar Kamath · Built from first principles</footer>
-  </div>
-</main>
 
 <script>
 /* =========================================================
-   FLUID BACKGROUND (unchanged GPU shader)
+   FLUID SATIN BACKGROUND -- WebGL version
+   The previous implementation computed fbm noise per-pixel in
+   a JS loop on the CPU, which only managed ~5fps. The exact
+   same domain-warped-flow math now runs as a GLSL fragment
+   shader on the GPU, in parallel, at full resolution, every
+   frame, for free. Visually identical result, smooth 60fps.
    ========================================================= */
+
 const canvas = document.getElementById('fluid');
 const gl = canvas.getContext('webgl', {antialias:false, alpha:false}) ||
            canvas.getContext('experimental-webgl', {antialias:false, alpha:false});
@@ -525,7 +492,8 @@ let W, H, DPR;
 const RENDER_SCALE = 0.4;
 function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 1.3);
-  W = window.innerWidth; H = window.innerHeight;
+  W = window.innerWidth;
+  H = window.innerHeight;
   canvas.width = Math.max(100, Math.round(W * DPR * RENDER_SCALE));
   canvas.height = Math.max(100, Math.round(H * DPR * RENDER_SCALE));
   canvas.style.width = W + 'px';
@@ -533,11 +501,11 @@ function resize(){
   if(gl) gl.viewport(0,0,canvas.width,canvas.height);
 }
 
-let mouse = {x:0.5,y:0.5};
-let mouseSmooth = {x:0.5,y:0.5};
-function setPointer(cx, cy){
-  mouse.x = cx / W;
-  mouse.y = 1 - (cy / H);
+let mouse = {x:0.5, y:0.5};
+let mouseSmooth = {x:0.5, y:0.5};
+function setPointer(clientX, clientY){
+  mouse.x = clientX / W;
+  mouse.y = 1 - (clientY / H); // flip Y for GL coords
 }
 window.addEventListener('mousemove', (e)=> setPointer(e.clientX, e.clientY));
 window.addEventListener('touchmove', (e)=>{
@@ -550,42 +518,293 @@ if(!gl){
   resize();
   window.addEventListener('resize', resize);
 
-  const vertSrc = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos,0.0,1.0); }`;
+  const vertSrc = `
+    attribute vec2 aPos;
+    void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }
+  `;
 
   const fragSrc = `
     precision highp float;
-    uniform vec2 uRes; uniform float uTime; uniform vec2 uMouse;
+    uniform vec2 uRes;
+    uniform float uTime;
+    uniform vec2 uMouse;
+
     vec2 hash2(vec2 p){
-      p = vec2(dot(p, vec2(127.1,311.7)), dot(p, vec2(269.5,183.3)));
+      p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
       return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
     }
     float noise(vec2 p){
-      vec2 i = floor(p); vec2 f = fract(p);
+      vec2 i = floor(p);
+      vec2 f = fract(p);
       vec2 u = f*f*(3.0-2.0*f);
-      float a = dot(hash2(i+vec2(0.0,0.0)), f-vec2(0.0,0.0));
-      float b = dot(hash2(i+vec2(1.0,0.0)), f-vec2(1.0,0.0));
-      float c = dot(hash2(i+vec2(0.0,1.0)), f-vec2(0.0,1.0));
-      float d = dot(hash2(i+vec2(1.0,1.0)), f-vec2(1.0,1.0));
+      float a = dot(hash2(i + vec2(0.0,0.0)), f - vec2(0.0,0.0));
+      float b = dot(hash2(i + vec2(1.0,0.0)), f - vec2(1.0,0.0));
+      float c = dot(hash2(i + vec2(0.0,1.0)), f - vec2(0.0,1.0));
+      float d = dot(hash2(i + vec2(1.0,1.0)), f - vec2(1.0,1.0));
       return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
     }
     float fbm(vec2 p, int octaves){
-      float val=0.0, amp=0.5, freq=1.0, sum=0.0;
-      for(int i=0;i<6;i++){ if(i>=octaves) break;
-        val += noise(p*freq)*amp; sum += amp; amp*=0.55; freq*=2.0; }
+      float val = 0.0, amp = 0.5, freq = 1.0, sum = 0.0;
+      for(int i=0;i<6;i++){
+        if(i>=octaves) break;
+        val += noise(p*freq) * amp;
+        sum += amp;
+        amp *= 0.55;
+        freq *= 2.0;
+      }
       return val/sum;
     }
+
     void main(){
       vec2 uv = gl_FragCoord.xy / uRes.xy;
       float aspect = uRes.x / uRes.y;
       vec2 nuv = vec2(uv.x*aspect, uv.y);
+
       float t = uTime;
       vec2 m = vec2(uMouse.x*aspect, uMouse.y);
+
       float warpX = fbm(nuv*0.55 + vec2(t*0.4, t*0.28), 2);
-      float warpY = fbm(nuv*0.55 + vec2(7.1+t*0.32, 2.3+t*0.24), 2);
+      float warpY = fbm(nuv*0.55 + vec2(7.1 + t*0.32, 2.3 + t*0.24), 2);
+
       vec2 md = nuv - m;
       float mfall = exp(-dot(md,md)*8.5);
-      vec2 wuv = nuv + vec2(warpX,warpY)*0.85 + md*mfall*0.4;
-      float angle = -0.42; float ca = cos(angle), sa = sin(angle);
+
+      vec2 wuv = nuv + vec2(warpX, warpY)*0.85 + md*mfall*0.4;
+
+      float angle = -0.42;
+      float ca = cos(angle), sa = sin(angle);
       float along  =  wuv.x*ca + wuv.y*sa;
       float across = -wuv.x*sa + wuv.y*ca;
-      float fineWarp = fbm(wuv*1.8 + vec2(t*0.5, t*0.36), 2) *
+
+      float fineWarp = fbm(wuv*1.8 + vec2(t*0.5, t*0.36), 2) * 0.18;
+      float ridge = sin((across + fineWarp) * 9.5 + sin(along*1.3 + t*0.6)*0.9);
+
+      float bodyN = fbm(wuv*0.6 + vec2(t*0.15, t*0.11), 2);
+      float body = pow(max(0.0, (bodyN+1.0)*0.5), 2.0) * 0.46;
+
+      float edge = abs(ridge);
+      float lineWidth = 0.16;
+      float line = max(0.0, 1.0 - edge/lineWidth);
+      line = pow(line, 2.0);
+
+      float gate = fbm(nuv*0.5 + vec2(19.0 + t*0.05, 31.0 + t*0.04), 1);
+      float gateMask = max(0.15, gate*0.5 + 0.75);
+
+      float v = body*0.667 + line*gateMask;
+      v = clamp(v, 0.0, 1.0);
+
+      gl_FragColor = vec4(v, v, v, 1.0);
+    }
+  `;
+
+  function compile(type, src){
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+      console.error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vertSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(prog, 'uRes');
+  const uTime = gl.getUniformLocation(prog, 'uTime');
+  const uMouse = gl.getUniformLocation(prog, 'uMouse');
+
+  let rafId;
+  let t0 = performance.now();
+  let running = true;
+
+  function render(now){
+    if(!running) return;
+    const t = (now - t0) * 0.000035;
+    mouseSmooth.x += (mouse.x - mouseSmooth.x) * 0.045;
+    mouseSmooth.y += (mouse.y - mouseSmooth.y) * 0.045;
+
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, t);
+    gl.uniform2f(uMouse, mouseSmooth.x, mouseSmooth.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    rafId = requestAnimationFrame(render);
+  }
+  rafId = requestAnimationFrame(render);
+
+  window.__stopFluidBackground = function(){
+    running = false;
+    if(rafId) cancelAnimationFrame(rafId);
+  };
+}
+
+
+/* =========================================================
+   B&W STATIC GLITCH NOISE
+   Plain black-and-white TV-static field on a canvas: every
+   frame, every pixel-block is randomly black, white, or grey.
+   Redrawn continuously while the glitch is active for a harsh
+   flicker, combined with the CSS scanlines/slice-shift/jitter
+   layered on top in the stylesheet.
+   ========================================================= */
+
+const staticCanvas = document.getElementById('static-canvas');
+const stctx = staticCanvas.getContext('2d');
+
+function resizeStatic(){
+  const w = window.innerWidth, h = window.innerHeight;
+  staticCanvas.width = Math.round(w * 0.5);   // reduced internal res, upscaled via CSS for perf
+  staticCanvas.height = Math.round(h * 0.5);
+}
+resizeStatic();
+window.addEventListener('resize', resizeStatic);
+
+function drawStatic(){
+  const w = staticCanvas.width, h = staticCanvas.height;
+  const imgData = stctx.createImageData(w, h);
+  const data = imgData.data;
+
+  for(let i=0; i<data.length; i+=4){
+    // mostly black, with sparse bursts of white/grey static specks
+    const r = Math.random();
+    let v = 0;
+    if(r > 0.965) v = 255;
+    else if(r > 0.90) v = 90 + Math.random()*80;
+    data[i] = v; data[i+1] = v; data[i+2] = v; data[i+3] = 255;
+  }
+  stctx.putImageData(imgData, 0, 0);
+
+  // occasional bright horizontal tear line
+  if(Math.random() > 0.55){
+    const ty = Math.floor(Math.random() * h);
+    const th = 1 + Math.floor(Math.random()*3);
+    stctx.fillStyle = 'rgba(255,255,255,0.85)';
+    stctx.fillRect(0, ty, w, th);
+  }
+}
+
+drawStatic();
+
+let staticChurnId = null;
+function startStaticChurn(){
+  if(staticChurnId) return;
+  function tick(){
+    drawStatic();
+    staticChurnId = requestAnimationFrame(tick);
+  }
+  staticChurnId = requestAnimationFrame(tick);
+}
+function stopStaticChurn(){
+  if(staticChurnId){
+    cancelAnimationFrame(staticChurnId);
+    staticChurnId = null;
+  }
+}
+
+/* =========================================================
+   CLICK TRANSITION -- "YOU'VE BEEN HACKED" sequence
+   1. Plain black & white static glitch: noise, scanlines,
+      slice-shift, screen jitter. No skull, no terminal text.
+   2. Snap-cuts to a classic Windows BLUE screen of death,
+      with its percentage ticking up to 100%.
+   3. That same screen's background fades from BLUE to BLACK
+      (text/face/percentage stay white throughout, no second
+      countdown).
+   4. Cuts to the next page.
+   ========================================================= */
+
+const btn = document.getElementById('explore-btn');
+const content = document.getElementById('content');
+const flash = document.getElementById('flash');
+const hackOverlay = document.getElementById('hack-overlay');
+const bsod = document.getElementById('bsod');
+const bsodProgress = bsod.querySelector('.progress');
+const nextStub = document.getElementById('next-page-stub');
+
+let transitioning = false;
+
+btn.addEventListener('click', () => {
+  if(transitioning) return;
+  transitioning = true;
+  startHackTransition();
+});
+
+function startHackTransition(){
+  const GLITCH_DURATION = 1200; // ms of B&W static glitch chaos
+
+  // Phase 1: glitch everything -- plain B&W static, scanlines, slice-shift
+  document.body.classList.add('glitch-active');
+  hackOverlay.style.transition = 'opacity 0.05s linear';
+  startStaticChurn();
+
+  hackOverlay.style.opacity = '1';
+
+  // a couple of brief true white "spike" flashes partway through, like a frame tear
+  setTimeout(()=>{ flash.style.transition = 'opacity 0.04s linear'; flash.style.opacity = '0.85'; }, 220);
+  setTimeout(()=>{ flash.style.opacity = '0'; }, 260);
+  setTimeout(()=>{ flash.style.opacity = '0.7'; }, 600);
+  setTimeout(()=>{ flash.style.opacity = '0'; }, 640);
+
+  setTimeout(()=>{
+    document.body.classList.remove('glitch-active');
+    stopStaticChurn();
+    hackOverlay.style.opacity = '0';
+    content.style.transition = 'opacity 0.08s linear';
+    content.style.opacity = '0';
+
+    // Phase 2: snap straight to the classic BLUE screen of death
+    setTimeout(()=>{
+      if(window.__stopFluidBackground) window.__stopFluidBackground();
+
+      bsod.style.transition = 'none';
+      bsod.style.opacity = '1';
+
+      // fake "collecting error info" percentage tick-up on the blue screen
+      let pct = 0;
+      const pctInterval = setInterval(()=>{
+        pct += Math.floor(Math.random()*18) + 7;
+        if(pct >= 100){
+          pct = 100;
+          clearInterval(pctInterval);
+        }
+        bsodProgress.textContent = pct + '% complete';
+      }, 220);
+
+      // Phase 3: once the blue screen has held a beat, fade its
+      // background from BLUE to BLACK (text stays white throughout)
+      setTimeout(()=>{
+        clearInterval(pctInterval);
+        bsodProgress.textContent = '100% complete';
+
+        bsod.classList.add('to-black');
+
+        // Phase 4: hold briefly on black, then cut to next page
+        setTimeout(()=>{
+          bsod.style.transition = 'opacity 0.5s ease';
+          bsod.style.opacity = '0';
+
+          setTimeout(()=>{
+             window.location.href = 'portfolio.html';  // ← ADD this
+          }, 350);
+        }, 1300);
+
+      }, 1700);
+
+    }, 90);
+  }, GLITCH_DURATION);
+}
+</script>
+
+</body>
+</html>
